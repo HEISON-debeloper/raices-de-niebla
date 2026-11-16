@@ -28,6 +28,15 @@ const VISTAS = [
   ['sala 3ª persona', `(function(){fp=false;yaw=2.6;pitch=.25;SH.uniforms.torch.value=1})()`],
   ['túnel', `(function(){const rx=Math.floor(pl.x/CG),rz=Math.floor(pl.z/CG);let L=[];for(const[a,b,d]of[[rx,rz,0],[rx,rz,1],[rx-1,rz,0],[rx,rz-1,1]]){L=caveLink(a,b,d);if(L.length)break}const e=L[Math.floor(L.length*.45)],f=L[Math.floor(L.length*.45)+6];tp(e.x,e.fl+.2,e.z,'prueba');fp=true;yaw=Math.atan2(-(f.x-e.x),-(f.z-e.z));pitch=.05;SH.uniforms.torch.value=1})()`],
   ['lago', `(function(){fp=false;document.getElementById('lakeB').click();yaw=.5;pitch=.3})()`],
+  // peces: unos cuantos de muestra, quietos delante de la cámara (el banco de verdad huye); primero vistos desde fuera del agua y luego buceando
+  ['peces desde fuera', `(function(){fp=false;document.getElementById('fishB').click();pitch=.6;const real=window.__fu||fishUpdate;window.__fu=real;
+     const mk=(sp,d,l,h,a)=>({s:FACT[0]||nearestSchool(pl.x,pl.z),sp,x:0,z:0,b:0,y:0,a:0,pit:0,v:PEZ[sp].sp,ph:d*7,sz:1,oa:0,or:1,ow:0,oy:0,hurt:0,dead:0,td:0,roll:0,_d:d,_l:l,_h:h,_a:a});
+     const X=[mk(1,1.6,-.35,0,0),mk(0,1.9,.5,0,.3),mk(2,2.3,0,0,-.2),mk(0,2.8,-.8,0,2.9),mk(1,3.2,.6,0,.4)];
+     fishUpdate=function(dt){const fx=-Math.sin(yaw),fz=-Math.cos(yaw);FISH=FISH.filter(f=>f._d===undefined).concat(X);for(const f of X){f.x=pl.x+fx*f._d+fz*f._l;f.z=pl.z+fz*f._d-fx*f._l;f.b=hAt(f.x,f.z);f.y=Math.max(f.b+.12,WL-.3-.05*f._d);f.a=yaw+1.5708+f._a;f.ph+=dt*9}RING=[.15,.45,.75].map((t,i)=>({x:X[i].x,z:X[i].z,t,k:1.2}));real(0)}})()`],
+  ['peces buceando', `(function(){tp(-16,WL-3.2,20,'prueba');pl.sw=true;fp=true;yaw=.5;pitch=.05;const real=window.__fu;
+     const mk=(sp,d,l,h,a)=>({s:FACT[0]||nearestSchool(pl.x,pl.z),sp,x:0,z:0,b:0,y:0,a:0,pit:0,v:PEZ[sp].sp,ph:d*7,sz:1,oa:0,or:1,ow:0,oy:0,hurt:0,dead:0,td:0,roll:0,_d:d,_l:l,_h:h,_a:a});
+     const X=[mk(1,1.0,-.22,.03,0),mk(0,1.2,.38,.2,0),mk(2,1.1,.12,-.28,0),mk(1,2.3,.9,.3,.5),mk(0,2.1,-.9,.25,-.4),mk(0,2.5,-.2,.5,3.1),mk(2,2.7,.9,-.5,.2)];
+     fishUpdate=function(dt){pl.y=WL-3.2;pl.vy=0;const c=cam.position,fx=-Math.sin(yaw),fz=-Math.cos(yaw);FISH=FISH.filter(f=>f._d===undefined).concat(X);for(const f of X){f.x=c.x+fx*f._d+fz*f._l;f.z=c.z+fz*f._d-fx*f._l;f.y=c.y+f._h;f.b=hAt(f.x,f.z);f.a=yaw+1.5708+f._a;f.ph+=dt*9}real(0)}})()`],
 ];
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });

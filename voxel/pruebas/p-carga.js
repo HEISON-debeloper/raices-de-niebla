@@ -46,6 +46,11 @@ for (const det of ['bajo', 'medio', 'alto']) prueba('carga: baldosas por los wor
   exigir(ar.n === ar.q && ar.n > 30 && ar.malos === 0, `árboles: ${ar.n} instancias para ${ar.q} árboles a la vista, ${ar.malos} con datos inválidos`);
   exigir(ar.tri < 200000, 'árboles: demasiados triángulos (' + Math.round(ar.tri / 1000) + ' mil)');
   exigir(ar.sh > 150, 'árboles: el mapa de sombras salió vacío (' + ar.sh + ' puntos)');
+  // peces: los bancos cercanos están despiertos, con una instancia por pez y todos dentro del agua
+  const pz = S.ev(`(function(){let inst=0,tri=0,malos=0;for(const m of PM){inst+=m.count;tri+=m.count*m.geometry.index.count/3;const A=m.instanceMatrix.array;for(let i=0;i<m.count*16;i++)if(!isFinite(A[i])){malos++;break}}
+     let seco=0;for(const f of FISH)if(f.y>WL||hAt(f.x,f.z)>f.y)seco++;return{n:FISH.length,b:FACT.length,inst,tri,malos,seco}})()`);
+  exigir(pz.n > 0 && pz.inst === pz.n && pz.malos === 0 && pz.seco === 0, `peces: ${pz.n} en ${pz.b} bancos, ${pz.inst} instancias, ${pz.malos} inválidas, ${pz.seco} fuera del agua`);
+  exigir(pz.tri < 40000, 'peces: demasiados triángulos (' + Math.round(pz.tri / 1000) + ' mil)');
   exigir(S.trabajosW >= r.n, 'los workers no trabajaron (' + S.trabajosW + ')');
-  return `${r.n} baldosas, ${Math.round(r.tri / 1000)} mil triángulos, ${ar.n} árboles (${Math.round(ar.tri / 1000)} mil tri), ${S.trabajosW} trabajos de worker, costuras ${peor} cm (liso / junto a bocas), ${((Date.now() - t0) / 1000).toFixed(1)} s de cálculo`;
+  return `${r.n} baldosas, ${Math.round(r.tri / 1000)} mil triángulos, ${ar.n} árboles (${Math.round(ar.tri / 1000)} mil tri), ${pz.n} peces (${Math.round(pz.tri / 1000)} mil tri), ${S.trabajosW} trabajos de worker, costuras ${peor} cm (liso / junto a bocas), ${((Date.now() - t0) / 1000).toFixed(1)} s de cálculo`;
 });
