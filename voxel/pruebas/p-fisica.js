@@ -104,7 +104,7 @@ prueba('bots: la partida de los bots del Menú termina sin errores ni saltos bru
   const rep = S.ev('BOT.report'); exigir(rep, 'los bots no terminaron (cuadros ' + n + ', escena ' + S.ev('BOT.i') + ', errores ' + S.errores.slice(0, 2).join(' · ') + ')');
   const c = S.ev('({s:CAJA.saltos,e:CAJA.e.slice(),n:CAJA.n.filter(a=>/SALTO|ERROR/.test(a[1])).map(a=>a[1])})');
   exigir(c.s === 0 && !c.e.length, 'caja negra: ' + c.s + ' saltos, errores ' + c.e.join(' · ') + ' · ' + c.n.slice(0, 3).join(' | '));
-  exigir(/Bajar a una cueva/.test(rep) && /Caminar por un túnel/.test(rep), 'faltan las escenas de cueva en el informe');
+  exigir(/Bajar a una cueva/.test(rep) && /Caminar por un túnel/.test(rep) && /Caminar por el bosque/.test(rep), 'faltan escenas (cueva, túnel o bosque) en el informe');
   exigir(/Errores durante la partida: 0/.test(rep), 'el informe de los bots anotó errores: ' + (rep.match(/Errores durante la partida: \d+/) || [''])[0]);
   const nan = (rep.match(/\| (\d+)$/gm) || []).filter(x => !/\| 0$/.test(x)).length; exigir(nan === 0, 'la revisión de anatomía encontró NaN');
   return n + ' cuadros · ' + rep.split('\n').filter(l => /^(Bajar|Caminar por un túnel|PIEL)/.test(l)).join(' · ').slice(0, 260);

@@ -40,6 +40,12 @@ for (const det of ['bajo', 'medio', 'alto']) prueba('carga: baldosas por los wor
   exigir(cost.n > 40, 'costuras: muy pocas muestras (' + cost.n + ')');
   exigir(cost.lisa < .6, 'costura entre anillos en terreno liso de ' + r2(cost.lisa) + ' cm (debe ser 0)');
   exigir(cost.otra < 20 * S.ev('DET[DETAIL]'), 'costura junto a bocas o huecos de ' + r2(cost.otra) + ' cm');
+  // árboles: todos los que están a la vista tienen su instancia, con un tope de triángulos, y dejan sombra en el mapa
+  const ar = S.ev(`(function(){let n=0,tri=0,l0=0;for(const a of TM)for(const b of a)b.forEach((m,L)=>{n+=m.count;tri+=m.count*m.userData.tri;if(L===0)l0+=m.count});let sh=0;for(let i=0;i<SHM.d.length;i+=4)if(SHM.d[i]>40)sh++;
+     let malos=0;for(const a of TM)for(const b of a)for(const m of b){const A=m.instanceMatrix.array;for(let i=0;i<m.count*16;i++)if(!isFinite(A[i])){malos++;break}}return{n,tri,l0,q:TQ.n,sh,malos}})()`);
+  exigir(ar.n === ar.q && ar.n > 30 && ar.malos === 0, `árboles: ${ar.n} instancias para ${ar.q} árboles a la vista, ${ar.malos} con datos inválidos`);
+  exigir(ar.tri < 200000, 'árboles: demasiados triángulos (' + Math.round(ar.tri / 1000) + ' mil)');
+  exigir(ar.sh > 150, 'árboles: el mapa de sombras salió vacío (' + ar.sh + ' puntos)');
   exigir(S.trabajosW >= r.n, 'los workers no trabajaron (' + S.trabajosW + ')');
-  return `${r.n} baldosas, ${Math.round(r.tri / 1000)} mil triángulos, ${S.trabajosW} trabajos de worker, costuras ${peor} cm (liso / junto a bocas), ${((Date.now() - t0) / 1000).toFixed(1)} s de cálculo`;
+  return `${r.n} baldosas, ${Math.round(r.tri / 1000)} mil triángulos, ${ar.n} árboles (${Math.round(ar.tri / 1000)} mil tri), ${S.trabajosW} trabajos de worker, costuras ${peor} cm (liso / junto a bocas), ${((Date.now() - t0) / 1000).toFixed(1)} s de cálculo`;
 });

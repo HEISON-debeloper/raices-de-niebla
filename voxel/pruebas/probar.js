@@ -26,7 +26,7 @@ function juego() {
   return _S;
 }
 module.exports = { prueba, exigir, juego, r2, LENTO, ARCHIVO, Falla };
-for (const f of ['p-carga', 'p-cuevas', 'p-fisica', 'p-agua', 'p-terreno']) { try { require('./' + f); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND' || !String(e.message).includes(f)) throw e; } }
+for (const f of ['p-carga', 'p-cuevas', 'p-fisica', 'p-agua', 'p-terreno', 'p-arboles']) { try { require('./' + f); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND' || !String(e.message).includes(f)) throw e; } }
 
 (async () => {
   const t00 = Date.now();

@@ -15,6 +15,13 @@ const VISTAS = [
   ['cerros lejos', `(function(){fp=true;yaw=2.2;pitch=-.05})()`],
   ['ladera', `(function(){let b=null;for(let r=20;r<160;r+=6)for(let a=0;a<6.28;a+=.2){const x=10+Math.cos(a)*r,z=24+Math.sin(a)*r,h=hAt(x,z);if(h<WL+2)continue;const s=Math.hypot(hAt(x+3,z,1.3)-hAt(x-3,z,1.3),hAt(x,z+3,1.3)-hAt(x,z-3,1.3))/6;if(!b||s>b.s)b={x,z,s,a}}
      let x=b.x,z=b.z;for(let d=30;d>4;d-=2){const X=b.x-Math.cos(b.a)*d,Z=b.z-Math.sin(b.a)*d;if(hAt(X,Z)>WL+1){x=X;z=Z;break}}tp(x,hAt(x,z)+.05,z,'prueba');fp=true;yaw=Math.atan2(-(b.x-x),-(b.z-z));pitch=-.12})()`],
+  ['frutal', `(function(){fp=false;document.getElementById('treeB').click();pitch=.02})()`],
+  ['frutal de cerca', `(function(){fp=true;pitch=-.45})()`],
+  ['bosque', `(function(){let b=null;for(let cx=-8;cx<8;cx++)for(let cz=-8;cz<8;cz++){let n=0;for(let a=0;a<2;a++)for(let c=0;c<2;c++)n+=treeChunk(cx+a,cz+c).length;if(!b||n>b.n)b={n,cx,cz}}
+     const x=b.cx*TCH-6,z=b.cz*TCH-6;tp(x,hAt(x,z)+.05,z,'prueba');fp=true;yaw=Math.atan2(-1,-1);pitch=-.08})()`],
+  ['bosque por dentro', `(function(){const x=pl.x+26,z=pl.z+26;tp(x,hAt(x,z)+.05,z,'prueba');fp=false;yaw=2.4;pitch=.12})()`],
+  ['palma y yarumo', `(function(){let p=null,bd=1e9;for(let cx=-10;cx<10;cx++)for(let cz=-10;cz<10;cz++)for(const t of treeChunk(cx,cz))if(t.sp===4){const d=Math.hypot(t.x-10,t.z-24);if(d<bd){bd=d;p=t}}
+     if(!p)return;let x=p.x+16,z=p.z+10;tp(x,hAt(x,z)+.05,z,'prueba');fp=true;yaw=Math.atan2(-(p.x-x),-(p.z-z));pitch=-.32})()`],
   ['boca de cueva', `(function(){fp=false;document.getElementById('mouthB').click();pitch=.3})()`],
   ['entrando', `(function(){const m=nearestMouth(pl.x,pl.z).e,l=Math.hypot(m.dx,m.dz);tp(m.x-m.dx/l*4,m.y-1.2,m.z-m.dz/l*4,'prueba');fp=true;yaw=Math.atan2(m.dx,m.dz);pitch=.15})()`],
   ['sala de cueva', `(function(){fp=true;document.getElementById('caveB').click();yaw=1;pitch=.05;SH.uniforms.torch.value=1})()`],

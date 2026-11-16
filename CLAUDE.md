@@ -38,9 +38,11 @@ Versiones solo en GitHub + el artefacto de prueba. Cada versión funciona en Alt
 - `hAt(x,z)` es el relieve que pisa el jugador; `hAt(x,z,c)` el que dibuja un anillo de celda `c`. Materiales y pasto salen de `layersAt` (pendiente de cerro).
 - Cuevas: cada pieza se define por su piso (`fl`, con inclinación `gx,gz`). Garantías de `p-cuevas.js`: sin pozos ni escalones, pendiente ≤ 0,56,
   techo ≥ 1,75 m, nunca a menos de 2 m del fondo de un lago, bocas en seco y a ras del suelo. `dens` no puede «saltar»: lejos de una pieza devuelve una cota de la distancia.
+- Árboles: `treeChunk(cx,cz)` siembra cada parcela de 24 m solo con la semilla (siempre igual); garantías de `p-arboles.js`: nunca en agua, ladera sin pasto ni boca de cueva,
+  troncos a ≥ 2,2 m. Todo lo que se coge va a `INV` (peso máximo según `STAT.fue`); cosas nuevas se declaran en `ITEMS`.
 - El número de versión va en 3 sitios (título, `#ver`, «Novedades vX»); la prueba de carga exige que coincidan.
 
 **Cuando el usuario reporta algo raro:** pedir el texto de Menú → «Diagnóstico» (caja negra: posición, estado, sucesos, errores) antes de adivinar.
 
 Mapa de `voxel/pruebas/`: `sim.js` (DOM, WebGL y workers simulados) · `bot.js` (maneja al personaje con la física real) · `probar.js` (corredor) ·
-`p-carga.js` `p-cuevas.js` `p-fisica.js` `p-agua.js` `p-terreno.js` (pruebas) · `navegador.js` (navegador real + capturas).
+`p-carga.js` `p-cuevas.js` `p-fisica.js` `p-agua.js` `p-terreno.js` `p-arboles.js` (pruebas) · `navegador.js` (navegador real + capturas).
