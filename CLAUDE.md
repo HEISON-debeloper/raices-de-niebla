@@ -21,3 +21,26 @@ Usuarios: Santiago y Heison (hablan por voz, en español). Quieren avance rápid
 mundo.js + mundo-glsl.js (relieve, ríos, lagos, volcanes, biomas) · terreno.js (anillos + texturas por nivel) ·
 agua.js · curva.js (enrollar el tubo, luz del sol) · cielo.js · flora.js + especies.js (vegetación) ·
 controles.js (caminar, saltar, nadar, volar, gravedad del cilindro) · main.js.
+
+## Prototipo vóxel (`voxel/index.html`, un solo archivo) — reglas propias
+Versiones solo en GitHub + el artefacto de prueba. Cada versión funciona en Alto/Medio/Bajo, trae sus pruebas en el Menú y su entrada «Novedades vX».
+
+**Antes de cada commit** (sin excepción):
+1. `node voxel/pruebas/probar.js` (≈2 min, sin dependencias: corre el juego REAL sin pantalla) → debe terminar en «TODO BIEN».
+   - `node voxel/pruebas/probar.js cuevas agua` corre solo las que contengan esas palabras; `--lento` incluye las largas.
+2. Si se tocaron sombreadores (GLSL), materiales o cualquier cosa visual: `node voxel/pruebas/navegador.js` (Chromium con WebGL por software, ≈3 min;
+   mirar solo `/tmp/voxel-prueba/hoja.png`). El simulador no ve errores de GLSL: solo esta prueba los detecta.
+3. Un error que llegó al usuario = una prueba nueva en `voxel/pruebas/p-*.js` que lo habría detectado. Cada cambio de comportamiento actualiza o agrega su prueba.
+
+**Reglas del código** (las pruebas las hacen cumplir):
+- Mover al jugador de golpe: solo `tp()`. Agua que moja al jugador: solo `waterFor()`. Lista de piezas cercanas: solo `setNear()` / `nearUpdate()`.
+- Lo que corre en los workers (`hAt`, `dens`, `tileCore`…) se copia como texto: toda función o constante nueva que usen va en `fns`/`src` de `makeWorkers`.
+- `hAt(x,z)` es el relieve que pisa el jugador; `hAt(x,z,c)` el que dibuja un anillo de celda `c`. Materiales y pasto salen de `layersAt` (pendiente de cerro).
+- Cuevas: cada pieza se define por su piso (`fl`, con inclinación `gx,gz`). Garantías de `p-cuevas.js`: sin pozos ni escalones, pendiente ≤ 0,56,
+  techo ≥ 1,75 m, nunca a menos de 2 m del fondo de un lago, bocas en seco y a ras del suelo. `dens` no puede «saltar»: lejos de una pieza devuelve una cota de la distancia.
+- El número de versión va en 3 sitios (título, `#ver`, «Novedades vX»); la prueba de carga exige que coincidan.
+
+**Cuando el usuario reporta algo raro:** pedir el texto de Menú → «Diagnóstico» (caja negra: posición, estado, sucesos, errores) antes de adivinar.
+
+Mapa de `voxel/pruebas/`: `sim.js` (DOM, WebGL y workers simulados) · `bot.js` (maneja al personaje con la física real) · `probar.js` (corredor) ·
+`p-carga.js` `p-cuevas.js` `p-fisica.js` `p-agua.js` `p-terreno.js` (pruebas) · `navegador.js` (navegador real + capturas).

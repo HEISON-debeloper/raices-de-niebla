@@ -1,0 +1,17 @@
+# Corre las pruebas automáticas del prototipo vóxel en cada cambio (≈2 min, sin dependencias).
+# Si una versión rompe una regla (cuevas, física, agua, mallas, carga), GitHub la marca en rojo.
+name: Pruebas del prototipo vóxel
+on:
+  push:
+    paths: ['voxel/**', 'vendor/three.min.js', '.github/workflows/voxel-pruebas.yml']
+  workflow_dispatch:
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node voxel/pruebas/probar.js
