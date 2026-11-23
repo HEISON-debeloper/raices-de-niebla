@@ -66,3 +66,17 @@ prueba('terreno: los anillos lejanos no tienen dientes ni panales', () => {
   exigir(Math.abs(h[3]) < 1e-9 && h[4] < .35, 'el relieve de cerca debe ser el mismo que pisa el jugador (dif ' + h[3] + ') y el lejano parecerse (' + r2(h[4]) + ' m)');
   return `64 cm: material suelto ${r2(a3.ais)} %, vecinos distintos ${r2(a3.par)} %, normal ${a3.ny.toFixed(4)} · 16 cm: ${r2(a2.ais)} %, ${a2.ny.toFixed(4)} · 2,56 m: ${r2(b3.ais)} %`;
 });
+
+prueba('terreno: el grano de los materiales no depende de una frecuencia interpolada y el modo de prueba de texturas funciona', () => {
+  const S = juego(), fs = S.ev('SH.fragmentShader');
+  // el error del laberinto: multiplicar la posición por la frecuencia del vértice (vG.y), que cambia dentro de cada triángulo
+  exigir(!/pt\*vG\.y/.test(fs), 'el sombreador vuelve a multiplicar la posición por vG.y (laberintos donde se juntan materiales)');
+  exigir(/mod\(p,512\.\)/.test(fs), 'el azar de las texturas debe reducir la celda a 0–511 (precisión en el iPhone)');
+  const b = S.document.getElementById('texB'), vistos = [];
+  for (let i = 0; i < 5; i++) { b.click(); vistos.push(b.textContent + '|' + S.ev('SH.uniforms.dbg.value') + '|' + S.ev('RMAT.every(m=>m.stencilWrite)')); }
+  exigir(vistos[4] === 'Texturas: normal|0|true', 'tras 5 toques debería volver a «normal» con la máscara de anillos: ' + vistos.join(' · '));
+  exigir(vistos[3] === 'Texturas: sin máscara|0|false', 'el modo «sin máscara» debe apagar la máscara de anillos: ' + vistos[3]);
+  exigir(S.ev('RMAT.map(m=>m.uniforms.ri.value).join()') === '0,1,2,3', 'cada anillo debe saber su número (para teñirlo)');
+  exigir(/texturas normal/.test(S.ev('CAJA.informe()')), 'el Diagnóstico debe decir el modo de texturas');
+  return 'grano con frecuencias fijas, azar con celdas pequeñas, 5 modos de prueba';
+});
