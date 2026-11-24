@@ -54,7 +54,7 @@ prueba('terreno: los anillos lejanos no tienen dientes ni panales', () => {
   const S = juego();
   const r = S.ev(`(function(){const out=[];for(const [k,c] of [[3,RC0[3]],[2,RC0[2]],[3,RC0[3]*4]]){const T=TN*c;let ais=0,par=0,pares=0,nyd=0,nv=0;
     for(let ix=-3;ix<3;ix++)for(let iz=-3;iz<3;iz++){const R=tileCore(k,c,ix,iz,TN,k===3,3,[]);if(!R||R.P.length/3!==(TN+2)*(TN+2))continue;const n=TN+2;
-     const col=i=>R.C[i*3]*65536+R.C[i*3+1]*256+R.C[i*3+2],ny=i=>R.N[i*3+1]/127;
+     const col=i=>R.C[i*4]*65536+R.C[i*4+1]*256+R.C[i*4+2],ny=i=>R.N[i*4+1]/127;
      for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){const o=i+j*n,m=col(o);let d=0;for(const q of[o-1,o+1,o-n,o+n])if(col(q)!==m)d++;if(d>=3)ais++;nv++;for(const q of[o+1,o+n]){pares++;if(col(q)!==m)par++;nyd+=Math.abs(ny(q)-ny(o))}}}
     out.push({c,ais:100*ais/nv,par:100*par/pares,ny:nyd/pares})}return out})()`);
   const [a3, a2, b3] = r;
@@ -79,4 +79,15 @@ prueba('terreno: el grano de los materiales no depende de una frecuencia interpo
   exigir(S.ev('RMAT.map(m=>m.uniforms.ri.value).join()') === '0,1,2,3', 'cada anillo debe saber su número (para teñirlo)');
   exigir(/texturas normal/.test(S.ev('CAJA.informe()')), 'el Diagnóstico debe decir el modo de texturas');
   return 'grano con frecuencias fijas, azar con celdas pequeñas, 5 modos de prueba';
+});
+
+prueba('terreno: los datos de cada vértice de las baldosas están alineados a 4 bytes (el iPhone lee mal los de 3 bytes)', () => {
+  const S = juego();
+  const r = S.ev(`(function(){const mal=[];let n=0;for(const k of[0,1,2,3]){const m=meshFrom(k,tileCore(k,RC0[k],0,0,TN,k===3,3,[]));n++;const a=m.geometry.attributes;for(const k in a){const b=a[k],bytes=b.array.BYTES_PER_ELEMENT*b.itemSize;if(bytes%4)mal.push(k+':'+b.itemSize+'×'+b.array.BYTES_PER_ELEMENT)}}return{n,mal:[...new Set(mal)]}})()`);
+  exigir(r.n > 0, 'no hay baldosas cargadas');
+  exigir(r.mal.length === 0, 'atributos desalineados (bytes por vértice no múltiplo de 4): ' + r.mal.join(', '));
+  // los valores siguen siendo los mismos (normal hacia arriba en el llano y colores de material)
+  const v = S.ev(`(function(){const R=tileCore(2,RC0[2],0,0,TN,false,3,[]),n=R.P.length/3;let ok=0;for(let i=0;i<n;i++){const ny=R.N[i*4+1]/127,l=Math.hypot(R.N[i*4],R.N[i*4+1],R.N[i*4+2])/127;if(ny>0&&l>.95&&l<1.05&&R.N[i*4+3]===0)ok++}return[ok,n,R.C.length/4===n,R.MNc.length/4===n]})()`);
+  exigir(v[0] === v[1] && v[2] && v[3], 'normales o colores mal empaquetados: ' + v);
+  return r.n + ' baldosas, todos los atributos alineados';
 });
