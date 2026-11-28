@@ -91,3 +91,18 @@ prueba('terreno: los datos de cada vértice de las baldosas están alineados a 4
   exigir(v[0] === v[1] && v[2] && v[3], 'normales o colores mal empaquetados: ' + v);
   return r.n + ' baldosas, todos los atributos alineados';
 });
+
+prueba('terreno: con cuevas visibles, la superficie natural del anillo de 16 cm tiene el mismo material y pasto que el camino rápido (sin laberintos)', () => {
+  // error que llegó al iPhone (semilla 2, junto a 0, 93): con cuevas cerca, el 40-55 % de los triángulos de superficie mezclaban materiales
+  const S = juego(), res = [];
+  for (const sd of [1, 2, 3]) {
+    const r = S.ev(`(function(){const s0=SEED;SEED=${sd};LCACHE.clear();CAVEC.clear();CNODE.clear();CLINK.clear();CMOUTH.clear();const px=pl.x,pz=pl.z;pl.x=0;pl.z=93;nearUpdate(1);const o={};for(const cd of[3,1e9]){const k=2,c=RC0[k],T=TN*c,iz0=Math.floor(93/T);let n=0,col=0,gr=0;
+      for(let ix=-2;ix<=1;ix++)for(let iz=iz0-2;iz<=iz0+1;iz++){const R=tileCore(k,c,ix,iz,TN,false,cd,NEAR);if(!R)continue;const I=R.I,C=R.C,G=R.G,q=v=>C[v*4]+C[v*4+1]*256+C[v*4+2]*65536;
+       for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],d=I[t+2];if(G[a*4+3]<128||G[b*4+3]<128||G[d*4+3]<128)continue;n++;if(q(a)!==q(b)||q(a)!==q(d))col++;const g=[G[a*4],G[b*4],G[d*4]];if(Math.max(...g)-Math.min(...g)>100)gr++}}
+      o[cd>9?'cuevas':'normal']=[n,100*col/n,100*gr/n]}SEED=s0;LCACHE.clear();CAVEC.clear();CNODE.clear();CLINK.clear();CMOUTH.clear();pl.x=px;pl.z=pz;nearUpdate(1);return o})()`);
+    res.push(`semilla ${sd}: mezcla ${r.normal[1].toFixed(1)} % sin cuevas, ${r.cuevas[1].toFixed(1)} % con cuevas`);
+    exigir(r.cuevas[1] < 5 && r.cuevas[2] < 4, `semilla ${sd}: con cuevas visibles ${r.cuevas[1].toFixed(1)} % de triángulos mezclan material y ${r.cuevas[2].toFixed(1)} % saltan de pasto (laberinto)`);
+    exigir(r.normal[1] < 5, `semilla ${sd}: sin cuevas ${r.normal[1].toFixed(1)} % de triángulos mezclan material`);
+  }
+  return res.join(' · ');
+});
