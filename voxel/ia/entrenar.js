@@ -11,8 +11,9 @@ function gauss(r) { const u = Math.max(1e-12, r()), v = r(); return Math.sqrt(-2
 
 /* un episodio: devuelve la recompensa total y medidas */
 function episodio(W, sem, fase, largo) {
-  const r = azar(sem), inc = fase > 1 ? (r() - .5) * .16 : 0, inc2 = fase > 1 ? (r() - .5) * .16 : 0;
-  const A = fase > 1 ? r() * .3 : 0, f1 = .6 + r() * .9, f2 = .6 + r() * .9, p1 = r() * 6.3, p2 = r() * 6.3, A2 = fase > 1 ? r() * .06 : 0;
+  // fase 3: cerros como los del juego (pendientes de hasta ~25 % y lomas de hasta 50 cm)
+  const ip = fase > 2 ? .5 : .16, r = azar(sem), inc = fase > 1 ? (r() - .5) * ip : 0, inc2 = fase > 1 ? (r() - .5) * ip : 0;
+  const A = fase > 1 ? r() * (fase > 2 ? .5 : .3) : 0, f1 = .6 + r() * .9, f2 = .6 + r() * .9, p1 = r() * 6.3, p2 = r() * 6.3, A2 = fase > 1 ? r() * .06 : 0;
   // fase 2: lomas (hasta 30 cm de alto cada 4–10 m) y rugosidad fina, como el relieve del juego
   const suelo = (x, z) => x * inc + z * inc2 + A * Math.sin(x * f1 + p1) * Math.sin(z * f2 + p2) + A2 * Math.sin(x * 4.1 + p2) * Math.sin(z * 3.7 + p1);
   const c = C.crear('cuadrupedo', 0, 0, suelo, 0);
@@ -34,7 +35,8 @@ function episodio(W, sem, fase, largo) {
       let pies = 0; for (let f = 0; f < 4; f++) pies += c.contacto[f];
       let tir = 0; if (prevA) for (let m = 0; m < NOUT; m++) tir += (a[m] - prevA[m]) ** 2;
       const alt = M.c[1] - suelo(M.c[0], M.c[2]);
-      R += (.25 * (pies >= 2 ? 1 : 0) - .15 * (pies === 0 ? 1 : 0) - .04 * tir - 1.5 * Math.abs(alt - .55) - .03 * e) * C.DT;
+      let sat = 0; for (let m = 0; m < NOUT; m++) sat += Math.max(0, Math.abs(a[m]) - .85);
+      R += (.8 * Math.min(vd, vel) + .6 * (pies >= 2 ? 1 : 0) - .3 * (pies === 0 ? 1 : 0) - .1 * tir - 1.5 * Math.abs(alt - .55) - .03 * e - .3 * sat) * C.DT;
     }
     prevA = a;
     pasos++;

@@ -40,6 +40,15 @@ prueba('ia: el perro camina en lomas sin caerse, va hacia donde se le pide y agu
   return txt;
 });
 
+prueba('ia: el perro camina apoyando las patas (no a saltitos en una sola pata)', () => {
+  // v0.68 apoyaba 2 o más patas solo el 20 % del tiempo (saltitos); desde la v0.69 se exige al menos el 45 %
+  const W = Float32Array.from(PERRO.w); let dos = 0, cero = 0, n = 0;
+  for (let e = 0; e < 3; e++) { const c = C.crear('cuadrupedo', 0, 0); for (let t = 0; t < 600; t++) { const { o } = C.observar(c, 0, 1.2); C.paso(c, C.red(W, o, 12)); if (t > 120) { n++; const p = c.contacto.reduce((x, y) => x + y); if (p >= 2) dos++; if (!p) cero++; } } }
+  const txt = `2 o más patas en el suelo ${Math.round(100 * dos / n)} % del tiempo, ninguna ${Math.round(100 * cero / n)} %`;
+  exigir(dos / n >= .45 && cero / n <= .1, txt);
+  return txt;
+});
+
 prueba('ia: el perro dentro del juego sigue al jugador por el relieve real', () => {
   const S = juego(), B = bot(S); B.poner(10, S.ev('hAt(10,24)') + .05, 24); S.ev('animQuitar();RS=5');
   S.document.getElementById('perroB').click(); exigir(S.ev('ANIM.length') === 1, 'el botón «Laboratorio: perro» no puso el perro');
