@@ -27,6 +27,7 @@ const VISTAS = [
   ['sala de cueva', `(function(){fp=true;document.getElementById('caveB').click();yaw=1;pitch=.05;SH.uniforms.torch.value=1})()`],
   ['sala 3ª persona', `(function(){fp=false;yaw=2.6;pitch=.25;SH.uniforms.torch.value=1})()`],
   ['túnel', `(function(){const rx=Math.floor(pl.x/CG),rz=Math.floor(pl.z/CG);let L=[];for(const[a,b,d]of[[rx,rz,0],[rx,rz,1],[rx-1,rz,0],[rx,rz-1,1]]){L=caveLink(a,b,d);if(L.length)break}const e=L[Math.floor(L.length*.45)],f=L[Math.floor(L.length*.45)+6];tp(e.x,e.fl+.2,e.z,'prueba');fp=true;yaw=Math.atan2(-(f.x-e.x),-(f.z-e.z));pitch=.05;SH.uniforms.torch.value=1})()`],
+  ['perro', `(function(){fp=false;document.getElementById('lakeB').click();tp(10,hAt(10,24)+.05,24,'prueba');document.getElementById('perroB').click();for(let k=0;k<200;k++)animUpdate(1/60);const M=CUERPO.marco(ANIM[0].C);yaw=Math.atan2(pl.x-M.c[0],pl.z-M.c[2]);pitch=.45})()`],
   ['lago', `(function(){fp=false;document.getElementById('lakeB').click();yaw=.5;pitch=.3})()`],
   // peces: unos cuantos de muestra, quietos delante de la cámara (el banco de verdad huye); primero vistos desde fuera del agua y luego buceando
   ['peces desde fuera', `(function(){fp=false;document.getElementById('fishB').click();pitch=.6;const real=window.__fu||fishUpdate;window.__fu=real;
