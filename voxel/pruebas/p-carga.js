@@ -46,14 +46,8 @@ for (const det of ['bajo', 'medio', 'alto']) prueba('carga: baldosas por los wor
   exigir(ar.n === ar.q && ar.n > 30 && ar.malos === 0, `árboles: ${ar.n} instancias para ${ar.q} árboles a la vista, ${ar.malos} con datos inválidos`);
   exigir(ar.tri < 200000, 'árboles: demasiados triángulos (' + Math.round(ar.tri / 1000) + ' mil)');
   exigir(ar.sh > 150, 'árboles: el mapa de sombras salió vacío (' + ar.sh + ' puntos)');
-  // cada anillo grueso deja de dibujar donde el fino ya está completo (sin esto, en el iPhone se peleaban y salían laberintos);
-  // y adentro de ese radio no puede faltar ninguna baldosa del anillo fino (si faltara, quedaría un hueco)
-  const cv = S.ev(`(function(){const px=pl.x,pz=pl.z,o={cov:COV.slice(0,3).map(v=>+v.toFixed(2)),uni:RMAT.map(m=>+m.uniforms.cov.value.toFixed(2)),huecos:0,muestras:0};
-     for(let k=0;k<3;k++){const T=TN*RINGS[k].c;for(let a=0;a<6.28;a+=.13)for(let f=.1;f<1;f+=.15){const r=COV[k]*f,x=px+Math.cos(a)*r,z=pz+Math.sin(a)*r,t=TILES.get(k+'|'+Math.floor(x/T)+'|'+Math.floor(z/T));o.muestras++;if(!t||!t.live)o.huecos++}}return o})()`);
-  exigir(cv.cov.filter(v => v > 0).length >= (det === 'alto' ? 2 : 1), 'los anillos finos deberían tener radio completo: ' + cv.cov);
-  exigir(cv.uni[0] === 0 && cv.uni.slice(1).every((v, i) => v === cv.cov[i]), 'cada anillo grueso debe recibir el radio del fino: ' + JSON.stringify(cv));
-  exigir(cv.huecos === 0, `${cv.huecos} de ${cv.muestras} puntos dentro del radio no tienen baldosa fina (quedaría un hueco)`);
-  exigir(/cov>0\.&&vS>\.5&&distance\(p\.xz,pc\)<cov\)discard/.test(S.ev('SH.fragmentShader')), 'el sombreador debe descartar el anillo grueso dentro del radio cubierto, solo a cielo abierto (las cuevas las arman solo algunos anillos)');
+  // el anillo grueso siempre queda completo debajo del fino (tapa las uniones entre baldosas); la v0.65 lo recortaba y aparecieron rayas por donde se veía el cielo
+  exigir(!/discard/.test(S.ev('SH.fragmentShader')), 'el sombreador del terreno no debe descartar fragmentos (abriría rayas en las uniones)');
   // peces: los bancos cercanos están despiertos, con una instancia por pez y todos dentro del agua
   const pz = S.ev(`(function(){let inst=0,tri=0,malos=0;for(const m of PM){inst+=m.count;tri+=m.count*m.geometry.index.count/3;const A=m.instanceMatrix.array;for(let i=0;i<m.count*16;i++)if(!isFinite(A[i])){malos++;break}}
      let seco=0;for(const f of FISH)if(f.y>WL||hAt(f.x,f.z)>f.y)seco++;return{n:FISH.length,b:FACT.length,inst,tri,malos,seco}})()`);
